@@ -1,0 +1,3 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><style>body{font-family:DejaVu Sans,sans-serif;padding:35px}table{width:100%;border-collapse:collapse}td{border:1px solid #333;padding:10px}</style></head>
+<body><h1 style="text-align:center">PHIẾU XÁC NHẬN ĐĂNG KÝ</h1><p style="text-align:center">{{ $campaign->title }}</p><table><tr><td>Họ và tên</td><td>{{ $registration->full_name }}</td></tr><tr><td>Mã đăng ký</td><td><b>{{ $registration->reg_code }}</b></td></tr><tr><td>Số điện thoại</td><td>{{ $registration->phone }}</td></tr><tr><td>Email</td><td>{{ $registration->email }}</td></tr><tr><td>Trạng thái</td><td>{{ $registration->status }}</td></tr></table></body></html>
