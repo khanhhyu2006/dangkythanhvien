@@ -12,7 +12,6 @@ use App\Support\VietnameseDate;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -150,16 +149,7 @@ class PublicRegistrationController extends Controller
             && is_string($registration->email)
             && filter_var($registration->email, FILTER_VALIDATE_EMAIL)
         ) {
-            $mailable = new RegistrationSubmittedMail($registration);
-            if ($mailSettings['mail_send_mode'] === 'sync') {
-                try {
-                    Mail::to($registration->email)->send($mailable);
-                } catch (\Throwable $exception) {
-                    report($exception);
-                }
-            } else {
-                Mail::to($registration->email)->queue($mailable);
-            }
+            MailSettingsService::dispatch($registration->email, new RegistrationSubmittedMail($registration));
         }
 
         return redirect()->route('public.confirmation', $registration->reg_code);

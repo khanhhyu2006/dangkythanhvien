@@ -108,14 +108,15 @@
 
         <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-lg font-bold">2. Tùy chỉnh nội dung Gmail thông báo đã đăng ký thành công</h2>
+                <h2 class="text-lg font-bold">2. Tùy chỉnh nội dung 3 loại Gmail thông báo</h2>
                 <button type="button" id="resetSubmittedTemplate" class="rounded-lg border px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Khôi phục mặc định</button>
             </div>
 
-            <label class="mb-4 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
-                <input type="checkbox" name="mail_submitted_enabled" value="1" @checked(old('mail_submitted_enabled', $settings['mail_submitted_enabled']))>
-                Tự động gửi email xác nhận ngay khi người dùng đăng ký thành công
-            </label>
+            <div class="mb-4 flex flex-wrap gap-2 border-b pb-3 text-xs">
+                <button type="button" data-mail-tab="submitted" class="mail-tab-btn rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white">1. Khi đăng ký thành công</button>
+                <button type="button" data-mail-tab="status" class="mail-tab-btn rounded-lg border bg-white px-3 py-2 font-semibold text-slate-600 hover:bg-slate-50">2. Khi duyệt / từ chối</button>
+                <button type="button" data-mail-tab="reminder" class="mail-tab-btn rounded-lg border bg-white px-3 py-2 font-semibold text-slate-600 hover:bg-slate-50">3. Khi gửi nhắc lịch &amp; QR</button>
+            </div>
 
             <div class="mb-4 rounded-xl bg-indigo-50/70 p-3 text-xs text-slate-600">
                 <div class="mb-1.5 font-semibold text-indigo-800">Bấm vào thẻ để chèn biến tự động vào ô đang nhập:</div>
@@ -128,16 +129,21 @@
                 </div>
             </div>
 
-            <div class="space-y-4">
+            <div id="mail-panel-submitted" class="mail-tab-panel space-y-4">
+                <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" name="mail_submitted_enabled" value="1" @checked(old('mail_submitted_enabled', $settings['mail_submitted_enabled']))>
+                    Tự động gửi email xác nhận ngay khi người dùng đăng ký thành công
+                </label>
+
                 <div>
                     <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề email (Subject)</label>
-                    <input type="text" name="mail_submitted_subject" id="mail_submitted_subject" value="{{ old('mail_submitted_subject', $settings['mail_submitted_subject']) }}" class="preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    <input type="text" name="mail_submitted_subject" id="mail_submitted_subject" value="{{ old('mail_submitted_subject', $settings['mail_submitted_subject']) }}" class="token-target preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div class="sm:col-span-2">
                         <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề lớn trên banner email</label>
-                        <input type="text" name="mail_submitted_header_title" id="mail_submitted_header_title" value="{{ old('mail_submitted_header_title', $settings['mail_submitted_header_title']) }}" class="preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                        <input type="text" name="mail_submitted_header_title" id="mail_submitted_header_title" value="{{ old('mail_submitted_header_title', $settings['mail_submitted_header_title']) }}" class="token-target preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-600">Màu chủ đạo</label>
@@ -150,12 +156,12 @@
 
                 <div>
                     <label class="mb-1 block text-xs font-semibold text-slate-600">Lời chào đầu thư</label>
-                    <input type="text" name="mail_submitted_greeting" id="mail_submitted_greeting" value="{{ old('mail_submitted_greeting', $settings['mail_submitted_greeting']) }}" class="preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    <input type="text" name="mail_submitted_greeting" id="mail_submitted_greeting" value="{{ old('mail_submitted_greeting', $settings['mail_submitted_greeting']) }}" class="token-target preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
                 </div>
 
                 <div>
                     <label class="mb-1 block text-xs font-semibold text-slate-600">Nội dung thông báo chính</label>
-                    <textarea name="mail_submitted_intro" id="mail_submitted_intro" rows="3" class="preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_submitted_intro', $settings['mail_submitted_intro']) }}</textarea>
+                    <textarea name="mail_submitted_intro" id="mail_submitted_intro" rows="3" class="token-target preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_submitted_intro', $settings['mail_submitted_intro']) }}</textarea>
                 </div>
 
                 <div class="flex flex-wrap gap-4">
@@ -171,7 +177,63 @@
 
                 <div>
                     <label class="mb-1 block text-xs font-semibold text-slate-600">Ghi chú chân trang</label>
-                    <textarea name="mail_submitted_footer" id="mail_submitted_footer" rows="2" class="preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_submitted_footer', $settings['mail_submitted_footer']) }}</textarea>
+                    <textarea name="mail_submitted_footer" id="mail_submitted_footer" rows="2" class="token-target preview-sync w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_submitted_footer', $settings['mail_submitted_footer']) }}</textarea>
+                </div>
+            </div>
+
+            <div id="mail-panel-status" class="mail-tab-panel hidden space-y-4">
+                <input type="hidden" name="mail_status_tab_present" value="1">
+                <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" name="mail_status_enabled" id="mail_status_enabled" value="1" @checked(old('mail_status_enabled', $settings['mail_status_enabled']))>
+                    Tự động gửi email thông báo khi Admin bấm Duyệt hoặc Từ chối hồ sơ
+                </label>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề email khi ĐÃ DUYỆT</label>
+                        <input type="text" name="mail_status_approved_subject" id="mail_status_approved_subject" value="{{ old('mail_status_approved_subject', $settings['mail_status_approved_subject']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">Banner email khi ĐÃ DUYỆT</label>
+                        <input type="text" name="mail_status_approved_header" id="mail_status_approved_header" value="{{ old('mail_status_approved_header', $settings['mail_status_approved_header']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề email khi TỪ CHỐI</label>
+                        <input type="text" name="mail_status_rejected_subject" id="mail_status_rejected_subject" value="{{ old('mail_status_rejected_subject', $settings['mail_status_rejected_subject']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">Banner email khi TỪ CHỐI</label>
+                        <input type="text" name="mail_status_rejected_header" id="mail_status_rejected_header" value="{{ old('mail_status_rejected_header', $settings['mail_status_rejected_header']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Nội dung chính (khi từ chối sẽ tự chèn thêm lý do)</label>
+                    <textarea name="mail_status_body" id="mail_status_body" rows="3" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_status_body', $settings['mail_status_body']) }}</textarea>
+                </div>
+
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Chữ ký / chân trang</label>
+                    <textarea name="mail_status_footer" id="mail_status_footer" rows="2" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_status_footer', $settings['mail_status_footer']) }}</textarea>
+                </div>
+            </div>
+
+            <div id="mail-panel-reminder" class="mail-tab-panel hidden space-y-4">
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề email Nhắc lịch &amp; Vé QR</label>
+                    <input type="text" name="mail_reminder_subject" id="mail_reminder_subject" value="{{ old('mail_reminder_subject', $settings['mail_reminder_subject']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Tiêu đề banner</label>
+                    <input type="text" name="mail_reminder_header" id="mail_reminder_header" value="{{ old('mail_reminder_header', $settings['mail_reminder_header']) }}" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Nội dung nhắc lịch</label>
+                    <textarea name="mail_reminder_body" id="mail_reminder_body" rows="3" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_reminder_body', $settings['mail_reminder_body']) }}</textarea>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold text-slate-600">Chữ ký / chân trang</label>
+                    <textarea name="mail_reminder_footer" id="mail_reminder_footer" rows="2" class="token-target w-full min-w-0 rounded-xl border px-3 py-2.5 text-base sm:text-sm">{{ old('mail_reminder_footer', $settings['mail_reminder_footer']) }}</textarea>
                 </div>
             </div>
 
@@ -246,8 +308,27 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let activeField = document.getElementById('mail_submitted_intro');
-    document.querySelectorAll('#mail_submitted_subject, #mail_submitted_header_title, #mail_submitted_greeting, #mail_submitted_intro, #mail_submitted_footer').forEach((el) => {
+    document.querySelectorAll('.token-target').forEach((el) => {
         el.addEventListener('focus', () => { activeField = el; });
+    });
+
+    document.querySelectorAll('.mail-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const tab = btn.dataset.mailTab;
+            document.querySelectorAll('.mail-tab-btn').forEach((other) => {
+                const active = other === btn;
+                other.classList.toggle('bg-indigo-600', active);
+                other.classList.toggle('text-white', active);
+                other.classList.toggle('bg-white', !active);
+                other.classList.toggle('text-slate-600', !active);
+                other.classList.toggle('border', !active);
+            });
+            document.querySelectorAll('.mail-tab-panel').forEach((panel) => {
+                panel.classList.toggle('hidden', panel.id !== `mail-panel-${tab}`);
+            });
+            const firstInput = document.querySelector(`#mail-panel-${tab} .token-target`);
+            if (firstInput) activeField = firstInput;
+        });
     });
 
     document.querySelectorAll('.insert-token').forEach((btn) => {
@@ -298,6 +379,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('mail_submitted_show_lookup_button').checked = Boolean(defaults.mail_submitted_show_lookup_button);
         document.getElementById('mail_submitted_show_pdf_button').checked = Boolean(defaults.mail_submitted_show_pdf_button);
         document.getElementById('mail_submitted_footer').value = defaults.mail_submitted_footer;
+        document.getElementById('mail_status_enabled').checked = Boolean(defaults.mail_status_enabled);
+        document.getElementById('mail_status_approved_subject').value = defaults.mail_status_approved_subject;
+        document.getElementById('mail_status_approved_header').value = defaults.mail_status_approved_header;
+        document.getElementById('mail_status_rejected_subject').value = defaults.mail_status_rejected_subject;
+        document.getElementById('mail_status_rejected_header').value = defaults.mail_status_rejected_header;
+        document.getElementById('mail_status_body').value = defaults.mail_status_body;
+        document.getElementById('mail_status_footer').value = defaults.mail_status_footer;
+        document.getElementById('mail_reminder_subject').value = defaults.mail_reminder_subject;
+        document.getElementById('mail_reminder_header').value = defaults.mail_reminder_header;
+        document.getElementById('mail_reminder_body').value = defaults.mail_reminder_body;
+        document.getElementById('mail_reminder_footer').value = defaults.mail_reminder_footer;
         updatePreview();
     });
 

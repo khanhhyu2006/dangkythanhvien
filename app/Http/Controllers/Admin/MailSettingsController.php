@@ -46,7 +46,20 @@ class MailSettingsController extends Controller
             'mail_submitted_show_lookup_button' => ['nullable', 'boolean'],
             'mail_submitted_show_pdf_button' => ['nullable', 'boolean'],
             'mail_submitted_footer' => ['nullable', 'string', 'max:1000'],
+            'mail_status_enabled' => ['nullable', 'boolean'],
+            'mail_status_approved_subject' => ['nullable', 'string', 'max:255'],
+            'mail_status_approved_header' => ['nullable', 'string', 'max:255'],
+            'mail_status_rejected_subject' => ['nullable', 'string', 'max:255'],
+            'mail_status_rejected_header' => ['nullable', 'string', 'max:255'],
+            'mail_status_body' => ['nullable', 'string', 'max:2000'],
+            'mail_status_footer' => ['nullable', 'string', 'max:1000'],
+            'mail_reminder_subject' => ['nullable', 'string', 'max:255'],
+            'mail_reminder_header' => ['nullable', 'string', 'max:255'],
+            'mail_reminder_body' => ['nullable', 'string', 'max:2000'],
+            'mail_reminder_footer' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $currentSettings = MailSettingsService::all();
 
         $payload = [
             'mail_mailer' => $validated['mail_mailer'],
@@ -66,6 +79,19 @@ class MailSettingsController extends Controller
             'mail_submitted_show_lookup_button' => $request->boolean('mail_submitted_show_lookup_button'),
             'mail_submitted_show_pdf_button' => $request->boolean('mail_submitted_show_pdf_button'),
             'mail_submitted_footer' => trim((string) ($validated['mail_submitted_footer'] ?? '')),
+            'mail_status_enabled' => $request->has('mail_status_tab_present')
+                ? $request->boolean('mail_status_enabled')
+                : (bool) $currentSettings['mail_status_enabled'],
+            'mail_status_approved_subject' => trim((string) ($validated['mail_status_approved_subject'] ?? $currentSettings['mail_status_approved_subject'])),
+            'mail_status_approved_header' => trim((string) ($validated['mail_status_approved_header'] ?? $currentSettings['mail_status_approved_header'])),
+            'mail_status_rejected_subject' => trim((string) ($validated['mail_status_rejected_subject'] ?? $currentSettings['mail_status_rejected_subject'])),
+            'mail_status_rejected_header' => trim((string) ($validated['mail_status_rejected_header'] ?? $currentSettings['mail_status_rejected_header'])),
+            'mail_status_body' => trim((string) ($validated['mail_status_body'] ?? $currentSettings['mail_status_body'])),
+            'mail_status_footer' => trim((string) ($validated['mail_status_footer'] ?? $currentSettings['mail_status_footer'])),
+            'mail_reminder_subject' => trim((string) ($validated['mail_reminder_subject'] ?? $currentSettings['mail_reminder_subject'])),
+            'mail_reminder_header' => trim((string) ($validated['mail_reminder_header'] ?? $currentSettings['mail_reminder_header'])),
+            'mail_reminder_body' => trim((string) ($validated['mail_reminder_body'] ?? $currentSettings['mail_reminder_body'])),
+            'mail_reminder_footer' => trim((string) ($validated['mail_reminder_footer'] ?? $currentSettings['mail_reminder_footer'])),
         ];
 
         $newPassword = str_replace(' ', '', (string) ($validated['mail_password'] ?? ''));

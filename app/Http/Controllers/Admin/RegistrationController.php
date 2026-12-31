@@ -10,10 +10,10 @@ use App\Mail\RegistrationStatusChangedMail;
 use App\Models\Campaign;
 use App\Models\DocTemplate;
 use App\Models\Registration;
+use App\Services\MailSettingsService;
 use App\Support\VietnameseDate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
@@ -425,15 +425,21 @@ class RegistrationController extends Controller
             ->whereNotNull('email')
             ->get();
 
-        $queued = 0;
+        $sent = 0;
         foreach ($registrations as $registration) {
             if (is_string($registration->email) && filter_var($registration->email, FILTER_VALIDATE_EMAIL)) {
-                Mail::to($registration->email)->queue(new RegistrationReminderMail($registration));
-                $queued++;
+                if (MailSettingsService::dispatch($registration->email, new RegistrationReminderMail($registration))) {
+                    $sent++;
+                }
             }
         }
 
-        return back()->with('success', "Đã xếp hàng gửi email nhắc lịch & vé QR cho {$queued} người đã duyệt.");
+        $isSync = MailSettingsService::all()['mail_send_mode'] === 'sync';
+        $message = $isSync
+            ? "Đã gửi email nhắc lịch & vé QR cho {$sent} người đã duyệt."
+            : "Đã xếp hàng gửi email nhắc lịch & vé QR cho {$sent} người đã duyệt.";
+
+        return back()->with('success', $message);
     }
 
     /**
@@ -487,7 +493,11 @@ class RegistrationController extends Controller
             return;
         }
 
-        Mail::to($registration->email)->queue(new RegistrationStatusChangedMail($registration));
+        if (! (bool) MailSettingsService::all()['mail_status_enabled']) {
+            return;
+        }
+
+        MailSettingsService::dispatch($registration->email, new RegistrationStatusChangedMail($registration));
     }
 
     private function generateCode(Campaign $campaign): string

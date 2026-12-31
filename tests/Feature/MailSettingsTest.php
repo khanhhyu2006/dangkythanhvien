@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationReminderMail;
+use App\Mail\RegistrationStatusChangedMail;
 use App\Mail\RegistrationSubmittedMail;
 use App\Models\AppSetting;
 use App\Models\Campaign;
@@ -148,5 +150,98 @@ class MailSettingsTest extends TestCase
             ->assertSessionHas('success');
 
         Mail::assertSent(RegistrationSubmittedMail::class, fn (RegistrationSubmittedMail $mail): bool => $mail->hasTo('tester@example.com'));
+    }
+
+    public function test_sync_mode_sends_submitted_approval_and_reminder_emails_immediately(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $campaign = Campaign::create([
+            'title' => 'Sự kiện Sync',
+            'slug' => 'su-kien-sync',
+            'status' => 'open',
+            'code_prefix' => 'SY',
+            'created_by' => $admin->id,
+        ]);
+
+        MailSettingsService::saveMany([
+            'mail_send_mode' => 'sync',
+            'mail_submitted_enabled' => true,
+        ]);
+
+        $this->post('/dang-ky/'.$campaign->slug, [
+            'full_name' => 'Nguyễn Văn Bình',
+            'phone' => '0909888777',
+            'email' => 'binh@example.com',
+        ])->assertRedirect();
+
+        $registration = Registration::query()->where('email', 'binh@example.com')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch('/admin/registrations/'.$registration->id.'/status', ['status' => 'approved'])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->post('/admin/campaigns/'.$campaign->id.'/registrations/remind')
+            ->assertRedirect();
+
+        Mail::assertSent(RegistrationSubmittedMail::class, fn (RegistrationSubmittedMail $mail): bool => $mail->hasTo('binh@example.com'));
+        Mail::assertSent(RegistrationStatusChangedMail::class, fn (RegistrationStatusChangedMail $mail): bool => $mail->hasTo('binh@example.com'));
+        Mail::assertSent(RegistrationReminderMail::class, fn (RegistrationReminderMail $mail): bool => $mail->hasTo('binh@example.com'));
+    }
+
+    public function test_admin_can_customize_status_and_reminder_email_templates(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $campaign = Campaign::create([
+            'title' => 'Hội nghị Tech',
+            'slug' => 'hoi-nghi-tech',
+            'status' => 'open',
+            'code_prefix' => 'HN',
+            'created_by' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)->patch('/admin/mail-settings', [
+            'mail_mailer' => 'smtp',
+            'mail_send_mode' => 'sync',
+            'mail_host' => 'smtp.gmail.com',
+            'mail_port' => 587,
+            'mail_encryption' => 'tls',
+            'mail_from_name' => 'BTC Tech',
+            'mail_submitted_enabled' => '1',
+            'mail_submitted_subject' => 'Xác nhận {reg_code}',
+            'mail_submitted_header_title' => 'Đã nhận đăng ký',
+            'mail_submitted_accent_color' => '#4f46e5',
+            'mail_status_tab_present' => '1',
+            'mail_status_enabled' => '1',
+            'mail_status_approved_subject' => 'Chúc mừng {full_name} đã được duyệt [{reg_code}]',
+            'mail_status_approved_header' => 'Xác nhận vé tham dự {campaign_title}',
+            'mail_status_body' => 'Hồ sơ {reg_code} của bạn hiện đang ở trạng thái {status}.',
+            'mail_status_footer' => 'Ban Tổ Chức Hội nghị Tech',
+            'mail_reminder_subject' => 'Hẹn gặp {full_name} ngày mai [{reg_code}]',
+            'mail_reminder_header' => 'Vé check-in {campaign_title}',
+            'mail_reminder_body' => 'Mang mã {reg_code} tới quầy check-in.',
+            'mail_reminder_footer' => 'Hotline hỗ trợ: 0909000111',
+        ])->assertRedirect();
+
+        $registration = Registration::create([
+            'campaign_id' => $campaign->id,
+            'full_name' => 'Phạm Gia Bảo',
+            'phone' => '0911222333',
+            'email' => 'bao@example.com',
+            'reg_code' => 'HN-2026-0009',
+            'status' => 'approved',
+        ]);
+
+        $statusMail = new RegistrationStatusChangedMail($registration);
+        $statusMail->assertHasSubject('Chúc mừng Phạm Gia Bảo đã được duyệt [HN-2026-0009]');
+        $statusMail->assertSeeInHtml('Xác nhận vé tham dự Hội nghị Tech');
+        $statusMail->assertSeeInHtml('Ban Tổ Chức Hội nghị Tech');
+
+        $reminderMail = new RegistrationReminderMail($registration);
+        $reminderMail->assertHasSubject('Hẹn gặp Phạm Gia Bảo ngày mai [HN-2026-0009]');
+        $reminderMail->assertSeeInHtml('Vé check-in Hội nghị Tech');
+        $reminderMail->assertSeeInHtml('Mang mã HN-2026-0009 tới quầy check-in.');
+        $reminderMail->assertSeeInHtml('Hotline hỗ trợ: 0909000111');
     }
 }

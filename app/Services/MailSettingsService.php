@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AppSetting;
 use App\Models\Registration;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -35,6 +36,17 @@ class MailSettingsService
             'mail_submitted_show_lookup_button' => true,
             'mail_submitted_show_pdf_button' => true,
             'mail_submitted_footer' => 'Nếu bạn không thực hiện đăng ký này, vui lòng bỏ qua email này.',
+            'mail_status_enabled' => true,
+            'mail_status_approved_subject' => 'Hồ sơ đã được duyệt: {campaign_title} [{reg_code}]',
+            'mail_status_approved_header' => 'Hồ sơ của bạn đã được xác nhận',
+            'mail_status_rejected_subject' => 'Thông báo kết quả đăng ký: {campaign_title} [{reg_code}]',
+            'mail_status_rejected_header' => 'Thông báo kết quả đăng ký',
+            'mail_status_body' => 'Hồ sơ đăng ký với mã {reg_code} đã được cập nhật sang trạng thái: {status}.',
+            'mail_status_footer' => "Trân trọng,\nBan Tổ Chức",
+            'mail_reminder_subject' => 'Nhắc lịch & Mã QR Check-in: {campaign_title} [{reg_code}]',
+            'mail_reminder_header' => 'Nhắc lịch & Vé check-in',
+            'mail_reminder_body' => 'Hồ sơ của bạn đã được xác nhận. Vui lòng mang theo mã đăng ký hoặc tải phiếu xác nhận có mã QR dưới đây để check-in nhanh khi tham gia:',
+            'mail_reminder_footer' => "Trân trọng,\nBan Tổ Chức",
         ];
     }
 
@@ -55,6 +67,17 @@ class MailSettingsService
             'mail_submitted_show_lookup_button' => $defaults['mail_submitted_show_lookup_button'],
             'mail_submitted_show_pdf_button' => $defaults['mail_submitted_show_pdf_button'],
             'mail_submitted_footer' => $defaults['mail_submitted_footer'],
+            'mail_status_enabled' => $defaults['mail_status_enabled'],
+            'mail_status_approved_subject' => $defaults['mail_status_approved_subject'],
+            'mail_status_approved_header' => $defaults['mail_status_approved_header'],
+            'mail_status_rejected_subject' => $defaults['mail_status_rejected_subject'],
+            'mail_status_rejected_header' => $defaults['mail_status_rejected_header'],
+            'mail_status_body' => $defaults['mail_status_body'],
+            'mail_status_footer' => $defaults['mail_status_footer'],
+            'mail_reminder_subject' => $defaults['mail_reminder_subject'],
+            'mail_reminder_header' => $defaults['mail_reminder_header'],
+            'mail_reminder_body' => $defaults['mail_reminder_body'],
+            'mail_reminder_footer' => $defaults['mail_reminder_footer'],
         ];
     }
 
@@ -84,7 +107,7 @@ class MailSettingsService
                 }
             }
 
-            if (in_array($row->key, ['mail_submitted_enabled', 'mail_submitted_show_lookup_button', 'mail_submitted_show_pdf_button'], true)) {
+            if (in_array($row->key, ['mail_submitted_enabled', 'mail_submitted_show_lookup_button', 'mail_submitted_show_pdf_button', 'mail_status_enabled'], true)) {
                 $settings[$row->key] = filter_var($value, FILTER_VALIDATE_BOOLEAN);
             } elseif ($row->key === 'mail_port') {
                 $settings[$row->key] = (int) ($value ?: 587);
@@ -196,6 +219,28 @@ class MailSettingsService
         }
 
         Mail::purge('smtp');
+    }
+
+    public static function dispatch(string $email, Mailable $mailable): bool
+    {
+        $settings = self::all();
+
+        if ($settings['mail_send_mode'] === 'sync') {
+            self::applyRuntimeConfig();
+            try {
+                Mail::to($email)->sendNow($mailable);
+
+                return true;
+            } catch (Throwable $exception) {
+                report($exception);
+
+                return false;
+            }
+        }
+
+        Mail::to($email)->queue($mailable);
+
+        return true;
     }
 
     public static function renderPlaceholders(string $template, Registration $registration): string
