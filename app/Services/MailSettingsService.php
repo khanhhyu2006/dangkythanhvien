@@ -1,0 +1,222 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AppSetting;
+use App\Models\Registration;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+class MailSettingsService
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function defaults(): array
+    {
+        return [
+            'mail_mailer' => (string) config('mail.default', 'log'),
+            'mail_send_mode' => 'queue',
+            'mail_host' => 'smtp.gmail.com',
+            'mail_port' => 587,
+            'mail_encryption' => 'tls',
+            'mail_username' => '',
+            'mail_password' => '',
+            'mail_from_address' => (string) config('mail.from.address', 'hello@example.com'),
+            'mail_from_name' => (string) config('mail.from.name', config('app.name', 'Đăng ký thành viên')),
+            'mail_submitted_enabled' => true,
+            'mail_submitted_subject' => 'Xác nhận đăng ký: {campaign_title} [{reg_code}]',
+            'mail_submitted_header_title' => 'Xác nhận đã nhận đăng ký',
+            'mail_submitted_accent_color' => '#4f46e5',
+            'mail_submitted_greeting' => 'Xin chào {full_name},',
+            'mail_submitted_intro' => 'Hệ thống đã tiếp nhận hồ sơ đăng ký của bạn. Vui lòng lưu lại mã đăng ký dưới đây để tra cứu và check-in:',
+            'mail_submitted_show_lookup_button' => true,
+            'mail_submitted_show_pdf_button' => true,
+            'mail_submitted_footer' => 'Nếu bạn không thực hiện đăng ký này, vui lòng bỏ qua email này.',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function submittedDefaults(): array
+    {
+        $defaults = self::defaults();
+
+        return [
+            'mail_submitted_enabled' => $defaults['mail_submitted_enabled'],
+            'mail_submitted_subject' => $defaults['mail_submitted_subject'],
+            'mail_submitted_header_title' => $defaults['mail_submitted_header_title'],
+            'mail_submitted_accent_color' => $defaults['mail_submitted_accent_color'],
+            'mail_submitted_greeting' => $defaults['mail_submitted_greeting'],
+            'mail_submitted_intro' => $defaults['mail_submitted_intro'],
+            'mail_submitted_show_lookup_button' => $defaults['mail_submitted_show_lookup_button'],
+            'mail_submitted_show_pdf_button' => $defaults['mail_submitted_show_pdf_button'],
+            'mail_submitted_footer' => $defaults['mail_submitted_footer'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function all(): array
+    {
+        $settings = self::defaults();
+
+        if (! self::hasTable()) {
+            return $settings;
+        }
+
+        $rows = AppSetting::query()
+            ->whereIn('key', array_keys($settings))
+            ->get();
+
+        foreach ($rows as $row) {
+            $value = $row->value;
+
+            if ($row->is_encrypted && is_string($value) && $value !== '') {
+                try {
+                    $value = Crypt::decryptString($value);
+                } catch (Throwable) {
+                    $value = '';
+                }
+            }
+
+            if (in_array($row->key, ['mail_submitted_enabled', 'mail_submitted_show_lookup_button', 'mail_submitted_show_pdf_button'], true)) {
+                $settings[$row->key] = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+            } elseif ($row->key === 'mail_port') {
+                $settings[$row->key] = (int) ($value ?: 587);
+            } else {
+                $settings[$row->key] = (string) ($value ?? '');
+            }
+        }
+
+        return $settings;
+    }
+
+    public static function hasSavedPassword(): bool
+    {
+        if (! self::hasTable()) {
+            return false;
+        }
+
+        $value = AppSetting::query()->where('key', 'mail_password')->value('value');
+
+        return is_string($value) && $value !== '';
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    public static function saveMany(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            $isEncrypted = $key === 'mail_password';
+
+            if (is_bool($value)) {
+                $storedValue = $value ? '1' : '0';
+            } else {
+                $storedValue = (string) ($value ?? '');
+            }
+
+            if ($isEncrypted && $storedValue !== '') {
+                $storedValue = Crypt::encryptString($storedValue);
+            }
+
+            AppSetting::query()->updateOrCreate(
+                ['key' => $key],
+                [
+                    'value' => $storedValue,
+                    'is_encrypted' => $isEncrypted,
+                ]
+            );
+        }
+
+        self::applyRuntimeConfig();
+    }
+
+    public static function applyRuntimeConfig(): void
+    {
+        if (! self::hasTable()) {
+            return;
+        }
+
+        $stored = AppSetting::query()
+            ->whereIn('key', array_keys(self::defaults()))
+            ->get()
+            ->keyBy('key');
+
+        if ($stored->isEmpty()) {
+            return;
+        }
+
+        $settings = self::all();
+
+        if ($stored->has('mail_mailer') && in_array($settings['mail_mailer'], ['smtp', 'log'], true)) {
+            config(['mail.default' => $settings['mail_mailer']]);
+        }
+
+        if ($stored->has('mail_host') && $settings['mail_host'] !== '') {
+            config(['mail.mailers.smtp.host' => $settings['mail_host']]);
+        }
+
+        if ($stored->has('mail_port')) {
+            config(['mail.mailers.smtp.port' => (int) $settings['mail_port']]);
+        }
+
+        if ($stored->has('mail_encryption')) {
+            $scheme = match ($settings['mail_encryption']) {
+                'ssl' => 'smtps',
+                'tls' => 'smtp',
+                default => null,
+            };
+            config(['mail.mailers.smtp.scheme' => $scheme]);
+        }
+
+        if ($stored->has('mail_username')) {
+            config(['mail.mailers.smtp.username' => $settings['mail_username'] !== '' ? $settings['mail_username'] : null]);
+        }
+
+        if ($stored->has('mail_password')) {
+            config(['mail.mailers.smtp.password' => $settings['mail_password'] !== '' ? $settings['mail_password'] : null]);
+        }
+
+        $fromAddress = $settings['mail_from_address'] !== ''
+            ? $settings['mail_from_address']
+            : ($settings['mail_username'] !== '' ? $settings['mail_username'] : config('mail.from.address'));
+
+        if ($stored->has('mail_from_address') || $stored->has('mail_username')) {
+            config(['mail.from.address' => $fromAddress]);
+        }
+
+        if ($stored->has('mail_from_name') && $settings['mail_from_name'] !== '') {
+            config(['mail.from.name' => $settings['mail_from_name']]);
+        }
+
+        Mail::purge('smtp');
+    }
+
+    public static function renderPlaceholders(string $template, Registration $registration): string
+    {
+        $campaignTitle = (string) ($registration->campaign?->title ?? '');
+
+        return strtr($template, [
+            '{full_name}' => (string) $registration->full_name,
+            '{reg_code}' => (string) $registration->reg_code,
+            '{campaign_title}' => $campaignTitle,
+            '{phone}' => (string) $registration->phone,
+            '{status}' => $registration->statusLabel(),
+        ]);
+    }
+
+    private static function hasTable(): bool
+    {
+        try {
+            return Schema::hasTable('app_settings');
+        } catch (Throwable) {
+            return false;
+        }
+    }
+}

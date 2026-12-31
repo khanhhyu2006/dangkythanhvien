@@ -29,4 +29,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->role === 'super_admin' ? 'Quản trị cao nhất' : 'Biên tập viên';
+    }
 }

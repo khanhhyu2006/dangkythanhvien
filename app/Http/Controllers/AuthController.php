@@ -11,6 +11,7 @@ class AuthController extends Controller
     {
         return view('auth.login');
     }
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -19,15 +20,19 @@ class AuthController extends Controller
         ]);
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/admin/campaigns');
+
+            return redirect()->intended(route('admin.dashboard'));
         }
+
         return back()->withErrors(['email' => 'Email hoặc mật khẩu không đúng.'])->onlyInput('email');
     }
+
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/dang-nhap');
     }
 }
