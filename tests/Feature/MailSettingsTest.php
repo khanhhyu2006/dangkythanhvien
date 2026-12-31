@@ -20,7 +20,7 @@ class MailSettingsTest extends TestCase
 
     public function test_guest_cannot_access_mail_settings(): void
     {
-        $this->get('/admin/mail-settings')->assertRedirect('/dang-nhap');
+        $this->get('/admin/mail-settings')->assertRedirect('/');
     }
 
     public function test_admin_can_update_gmail_smtp_and_submitted_template_settings(): void

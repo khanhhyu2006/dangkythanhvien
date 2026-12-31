@@ -319,13 +319,13 @@ class PhaseTwoFeaturesTest extends TestCase
     public function test_login_endpoint_is_rate_limited(): void
     {
         for ($i = 0; $i < 10; $i++) {
-            $this->post('/dang-nhap', [
+            $this->post(route('login.post'), [
                 'email' => 'bruteforce@example.com',
                 'password' => 'wrong',
             ])->assertStatus(302);
         }
 
-        $this->post('/dang-nhap', [
+        $this->post(route('login.post'), [
             'email' => 'bruteforce@example.com',
             'password' => 'wrong',
         ])->assertStatus(429);

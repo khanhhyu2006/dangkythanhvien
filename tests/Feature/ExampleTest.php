@@ -388,7 +388,11 @@ class ExampleTest extends TestCase
 
     public function test_admin_pages_require_login_but_public_registration_does_not(): void
     {
-        $this->get('/admin/campaigns')->assertRedirect('/dang-nhap');
+        $this->get('/admin/campaigns')->assertRedirect('/');
+        $this->get('/dang-nhap')->assertNotFound();
+        $this->get('/login')->assertNotFound();
+        $this->get('/')->assertDontSee('Đăng nhập quản trị')->assertDontSee(config('app.admin_login_path'));
+        $this->get(route('login'))->assertOk()->assertSee('Đăng nhập quản trị');
 
         $user = User::create([
             'name' => 'Admin',

@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'admin_login_path' => trim((string) env('ADMIN_LOGIN_PATH', 'cong-quan-tri-79'), '/') ?: 'cong-quan-tri-79',
+
 ];

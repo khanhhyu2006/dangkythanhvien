@@ -133,7 +133,7 @@ class UserFriendlyUxTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Đăng nhập quản trị')
+            ->assertDontSee('Đăng nhập quản trị')
             ->assertSee('Còn 9 chỗ');
 
         $this->get('/tra-cuu?ma=REG-2026-9971')

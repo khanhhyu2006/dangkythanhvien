@@ -21,8 +21,9 @@ Route::get('/xac-nhan/{regCode}', [PublicRegistrationController::class, 'confirm
 Route::get('/phieu-xac-nhan/{regCode}/pdf', [PublicRegistrationController::class, 'individualPdf'])->name('public.individual.pdf');
 Route::get('/ma-qr/{regCode}.svg', [PublicRegistrationController::class, 'qr'])->name('public.qr');
 
-Route::get('/dang-nhap', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/dang-nhap', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
+$adminLoginPath = config('app.admin_login_path', 'cong-quan-tri-79');
+Route::get('/'.$adminLoginPath, [AuthController::class, 'showLogin'])->name('login');
+Route::post('/'.$adminLoginPath, [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
 Route::post('/dang-xuat', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
