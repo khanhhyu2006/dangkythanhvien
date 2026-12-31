@@ -57,6 +57,10 @@
                 data-download="{{ route('admin.campaigns.qr', [$campaign, 'download' => 1]) }}"
                 class="open-campaign-qr rounded-xl border border-slate-300 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Chia sẻ / QR</button>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+            <a href="{{ route('admin.campaigns.checkin', $campaign) }}" class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-center text-xs font-semibold text-emerald-700 hover:bg-emerald-100/70">Check-in QR</a>
+            <a href="{{ route('admin.campaigns.report', $campaign) }}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs font-semibold text-slate-700 hover:bg-slate-100">Xem báo cáo</a>
+        </div>
         @php
             $defaultTemplate = $campaign->templates
                 ->where('campaign_id', $campaign->id)
@@ -68,88 +72,95 @@
                 ?? $globalDefaultTemplate;
         @endphp
         <details class="rounded-xl border border-slate-200 px-3 py-2">
-            <summary class="cursor-pointer text-sm font-semibold text-slate-600">Xuất file &amp; công cụ</summary>
-            <div class="mt-3 space-y-3 pb-1">
-                <div>
-                    <div class="mb-1.5 text-xs font-semibold text-slate-500">Xuất danh sách</div>
-                    <div class="grid grid-cols-4 gap-2">
-                        @if($defaultTemplate)
-                            <a href="{{ route('admin.campaigns.preview', [$campaign, $defaultTemplate]) }}" target="_blank" class="rounded-lg bg-slate-800 px-2 py-2 text-center text-xs font-semibold text-white" title="Xem trước và in">In</a>
-                            <a href="{{ route('admin.campaigns.export.pdf', [$campaign, 'template_id' => $defaultTemplate->id]) }}" class="rounded-lg bg-red-600 px-2 py-2 text-center text-xs font-semibold text-white">PDF</a>
-                            <a href="{{ route('admin.campaigns.export.docx', [$campaign, 'template_id' => $defaultTemplate->id]) }}" class="rounded-lg bg-blue-600 px-2 py-2 text-center text-xs font-semibold text-white">Word</a>
-                        @else
-                            <a href="{{ route('admin.templates.index') }}" class="col-span-3 rounded-lg border border-indigo-200 px-2 py-2 text-center text-xs font-semibold text-indigo-700 hover:bg-indigo-50">Tạo mẫu xuất</a>
-                        @endif
-                        <a href="{{ route('admin.campaigns.export.xlsx', $campaign) }}" class="rounded-lg bg-emerald-600 px-2 py-2 text-center text-xs font-semibold text-white">Excel</a>
-                    </div>
-                </div>
-                <div>
-                    <div class="mb-1.5 text-xs font-semibold text-slate-500">Vận hành</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <a href="{{ route('admin.campaigns.checkin', $campaign) }}" class="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2 text-center text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Check-in QR</a>
-                        <a href="{{ route('admin.campaigns.report', $campaign) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50">Xem báo cáo</a>
-                    </div>
-                </div>
+            <summary class="cursor-pointer text-xs font-semibold text-slate-600">Xuất danh sách (In / PDF / Word / Excel)</summary>
+            <div class="mt-2.5 grid grid-cols-4 gap-2 pb-1">
+                @if($defaultTemplate)
+                    <a href="{{ route('admin.campaigns.preview', [$campaign, $defaultTemplate]) }}" target="_blank" class="rounded-lg bg-slate-800 px-2 py-2 text-center text-xs font-semibold text-white" title="Xem trước và in">In</a>
+                    <a href="{{ route('admin.campaigns.export.pdf', [$campaign, 'template_id' => $defaultTemplate->id]) }}" class="rounded-lg bg-red-600 px-2 py-2 text-center text-xs font-semibold text-white">PDF</a>
+                    <a href="{{ route('admin.campaigns.export.docx', [$campaign, 'template_id' => $defaultTemplate->id]) }}" class="rounded-lg bg-blue-600 px-2 py-2 text-center text-xs font-semibold text-white">Word</a>
+                @else
+                    <a href="{{ route('admin.templates.index') }}" class="col-span-3 rounded-lg border border-indigo-200 px-2 py-2 text-center text-xs font-semibold text-indigo-700 hover:bg-indigo-50">Tạo mẫu xuất</a>
+                @endif
+                <a href="{{ route('admin.campaigns.export.xlsx', $campaign) }}" class="rounded-lg bg-emerald-600 px-2 py-2 text-center text-xs font-semibold text-white">Excel</a>
             </div>
         </details>
         <details class="rounded-xl border border-slate-200 px-3 py-2">
-            <summary class="cursor-pointer text-sm font-semibold text-slate-600">Sửa / nhân bản / xóa</summary>
-        <form method="POST" action="{{ route('admin.campaigns.update',$campaign) }}" class="mt-3 space-y-2">
+            <summary class="cursor-pointer text-xs font-semibold text-slate-600">Sửa nhanh / Nhân bản / Xóa</summary>
+        <form method="POST" action="{{ route('admin.campaigns.update',$campaign) }}" class="mt-3 space-y-2.5">
             @csrf @method('PATCH')
-            <input name="title" value="{{ $campaign->title }}" required class="w-full rounded border px-3 py-2 text-sm" placeholder="Tên chiến dịch">
-            <input name="slug" value="{{ $campaign->slug }}" required class="w-full rounded border px-3 py-2 text-sm" placeholder="Đường dẫn">
-            <textarea name="description" rows="2" class="w-full rounded border px-3 py-2 text-sm" placeholder="Mô tả ngắn (không bắt buộc)">{{ $campaign->description }}</textarea>
-            <input type="number" name="max_slots" value="{{ $campaign->max_slots }}" class="w-full rounded border px-3 py-2 text-sm" placeholder="Giới hạn slot">
-            <select name="status" class="w-full rounded border px-3 py-2 text-sm">
-                @foreach(['draft'=>'Nháp','open'=>'Mở','closed'=>'Đóng'] as $key=>$label)<option value="{{ $key }}" @selected($campaign->status==$key)>{{ $label }}</option>@endforeach
-            </select>
-            <select name="registration_mode" class="w-full rounded border px-3 py-2 text-sm">
-                <option value="individual" @selected(($campaign->registration_mode ?: 'individual') === 'individual')>Form đăng ký cá nhân</option>
-                <option value="household" @selected($campaign->registration_mode === 'household')>Form chủ hộ + thành viên</option>
-                <option value="custom" @selected($campaign->registration_mode === 'custom')>Thiết kế form riêng hoàn toàn</option>
-            </select>
-            <select name="form_purpose" class="w-full rounded border px-3 py-2 text-sm">
-                <option value="custom" @selected(($campaign->form_purpose ?: 'event') === 'custom')>Thiết kế riêng, không gợi ý</option>
-                @foreach(['event'=>'Tham gia sự kiện','member'=>'Tuyển thành viên','household'=>'Đăng ký theo hộ','survey'=>'Khảo sát / ý kiến','competition'=>'Thi đấu / cuộc thi','other'=>'Mục đích tùy chỉnh'] as $key=>$label)
-                    <option value="{{ $key }}" @selected(($campaign->form_purpose ?: 'event') === $key)>{{ $label }}</option>
-                @endforeach
-            </select>
-            <button type="button" class="apply-preset rounded border border-indigo-200 px-3 py-2 text-xs text-indigo-700">Áp dụng gợi ý cho form</button>
+            <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Tên chiến dịch</label>
+                <input name="title" value="{{ $campaign->title }}" required class="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Tên chiến dịch">
+            </div>
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="start_at" value="{{ $campaign->start_at?->format('d/m/Y H:i') }}" inputmode="numeric" placeholder="dd/mm/yyyy HH:mm" class="quick-datetime rounded border px-3 py-2 text-sm">
-                <input type="text" name="end_at" value="{{ $campaign->end_at?->format('d/m/Y H:i') }}" inputmode="numeric" placeholder="dd/mm/yyyy HH:mm" class="quick-datetime rounded border px-3 py-2 text-sm">
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                    <div class="mb-1 font-semibold text-slate-500">Gợi ý bắt đầu</div>
-                    <div class="flex flex-wrap gap-1">
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="start_at" data-days="0" data-time="08:00">Hôm nay</button>
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="start_at" data-days="1" data-time="08:00">Ngày mai</button>
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="start_at" data-days="7" data-time="08:00">+1 tuần</button>
-                    </div>
+                    <label class="mb-1 block text-[11px] font-semibold text-slate-500">Trạng thái</label>
+                    <select name="status" class="w-full rounded-lg border px-3 py-2 text-sm">
+                        @foreach(['draft'=>'Nháp','open'=>'Mở','closed'=>'Đóng'] as $key=>$label)<option value="{{ $key }}" @selected($campaign->status==$key)>{{ $label }}</option>@endforeach
+                    </select>
                 </div>
                 <div>
-                    <div class="mb-1 font-semibold text-slate-500">Gợi ý kết thúc</div>
-                    <div class="flex flex-wrap gap-1">
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="end_at" data-days="0" data-time="23:59">Hôm nay</button>
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="end_at" data-days="1" data-time="23:59">Ngày mai</button>
-                        <button type="button" class="quick-date rounded border px-2 py-1" data-target="end_at" data-days="7" data-time="23:59">+1 tuần</button>
-                    </div>
+                    <label class="mb-1 block text-[11px] font-semibold text-slate-500">Giới hạn chỗ</label>
+                    <input type="number" name="max_slots" value="{{ $campaign->max_slots }}" class="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Không giới hạn">
                 </div>
             </div>
-            <div class="form-builder" data-prefix="edit-{{ $campaign->id }}">
-                <div class="mb-2 text-sm font-semibold text-slate-700">Mẫu form đăng ký</div>
-                <input type="hidden" name="form_schema" value="{{ json_encode($campaign->formFields(), JSON_UNESCAPED_UNICODE) }}">
-                <div class="field-rows space-y-2"></div>
-                <button type="button" class="add-field mt-2 rounded border px-3 py-2 text-sm text-indigo-700">+ Thêm trường</button>
+            <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Mô tả ngắn</label>
+                <textarea name="description" rows="2" class="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Mô tả ngắn (không bắt buộc)">{{ $campaign->description }}</textarea>
             </div>
-            <div class="member-fields-builder rounded-lg border p-3">
-                <div class="mb-2 text-sm font-semibold text-slate-700">Trường của từng thành viên</div>
-                <input type="hidden" name="member_fields" value="{{ json_encode($campaign->memberFields(), JSON_UNESCAPED_UNICODE) }}">
-                <div class="member-field-rows space-y-2"></div>
-                <button type="button" class="add-member-field mt-2 rounded border px-3 py-2 text-sm text-indigo-700">+ Thêm trường thành viên</button>
-            </div>
-            <button class="w-full rounded bg-indigo-600 px-3 py-2 text-sm font-semibold text-white">Lưu thay đổi</button>
+            <details class="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
+                <summary class="cursor-pointer text-xs font-semibold text-indigo-700">Cấu hình đường dẫn, thời gian &amp; câu hỏi form</summary>
+                <div class="mt-2.5 space-y-2">
+                    <input name="slug" value="{{ $campaign->slug }}" required class="w-full rounded border bg-white px-3 py-2 text-sm" placeholder="Đường dẫn">
+                    <select name="registration_mode" class="w-full rounded border bg-white px-3 py-2 text-sm">
+                        <option value="individual" @selected(($campaign->registration_mode ?: 'individual') === 'individual')>Form đăng ký cá nhân</option>
+                        <option value="household" @selected($campaign->registration_mode === 'household')>Form chủ hộ + thành viên</option>
+                        <option value="custom" @selected($campaign->registration_mode === 'custom')>Thiết kế form riêng hoàn toàn</option>
+                    </select>
+                    <select name="form_purpose" class="w-full rounded border bg-white px-3 py-2 text-sm">
+                        <option value="custom" @selected(($campaign->form_purpose ?: 'event') === 'custom')>Thiết kế riêng, không gợi ý</option>
+                        @foreach(['event'=>'Tham gia sự kiện','member'=>'Tuyển thành viên','household'=>'Đăng ký theo hộ','survey'=>'Khảo sát / ý kiến','competition'=>'Thi đấu / cuộc thi','other'=>'Mục đích tùy chỉnh'] as $key=>$label)
+                            <option value="{{ $key }}" @selected(($campaign->form_purpose ?: 'event') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="apply-preset rounded border border-indigo-200 bg-white px-3 py-2 text-xs text-indigo-700">Áp dụng gợi ý cho form</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" name="start_at" value="{{ $campaign->start_at?->format('d/m/Y H:i') }}" inputmode="numeric" placeholder="dd/mm/yyyy HH:mm" class="quick-datetime rounded border bg-white px-3 py-2 text-sm">
+                        <input type="text" name="end_at" value="{{ $campaign->end_at?->format('d/m/Y H:i') }}" inputmode="numeric" placeholder="dd/mm/yyyy HH:mm" class="quick-datetime rounded border bg-white px-3 py-2 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <div class="mb-1 font-semibold text-slate-500">Gợi ý bắt đầu</div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="start_at" data-days="0" data-time="08:00">Hôm nay</button>
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="start_at" data-days="1" data-time="08:00">Ngày mai</button>
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="start_at" data-days="7" data-time="08:00">+1 tuần</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-1 font-semibold text-slate-500">Gợi ý kết thúc</div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="end_at" data-days="0" data-time="23:59">Hôm nay</button>
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="end_at" data-days="1" data-time="23:59">Ngày mai</button>
+                                <button type="button" class="quick-date rounded border bg-white px-2 py-1" data-target="end_at" data-days="7" data-time="23:59">+1 tuần</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-builder" data-prefix="edit-{{ $campaign->id }}">
+                        <div class="mb-2 text-sm font-semibold text-slate-700">Mẫu form đăng ký</div>
+                        <input type="hidden" name="form_schema" value="{{ json_encode($campaign->formFields(), JSON_UNESCAPED_UNICODE) }}">
+                        <div class="field-rows space-y-2"></div>
+                        <button type="button" class="add-field mt-2 rounded border bg-white px-3 py-2 text-sm text-indigo-700">+ Thêm trường</button>
+                    </div>
+                    <div class="member-fields-builder rounded-lg border bg-white p-3">
+                        <div class="mb-2 text-sm font-semibold text-slate-700">Trường của từng thành viên</div>
+                        <input type="hidden" name="member_fields" value="{{ json_encode($campaign->memberFields(), JSON_UNESCAPED_UNICODE) }}">
+                        <div class="member-field-rows space-y-2"></div>
+                        <button type="button" class="add-member-field mt-2 rounded border px-3 py-2 text-sm text-indigo-700">+ Thêm trường thành viên</button>
+                    </div>
+                </div>
+            </details>
+            <button class="w-full rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Lưu thay đổi</button>
         </form>
         <form method="POST" action="{{ route('admin.campaigns.duplicate', $campaign) }}" class="mt-2">
             @csrf
