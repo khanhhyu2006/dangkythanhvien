@@ -2,10 +2,12 @@
 @section('title', 'Đăng ký - '.$campaign->title)
 @section('content')
 <section class="mx-auto max-w-2xl px-3 py-5 sm:px-5 sm:py-10">
-    <div class="glass rounded-2xl p-4 sm:rounded-3xl sm:p-9">
-        <a href="{{ route('public.home') }}" class="text-sm font-medium text-indigo-600 hover:underline">← Quay lại danh sách</a>
-        <p class="mt-3 text-xs font-semibold text-indigo-600 sm:mt-4 sm:text-sm">Phiếu đăng ký</p>
-        <h1 class="mt-1 text-2xl font-bold sm:text-3xl">{{ $campaign->title }}</h1>
+    <div class="glass overflow-hidden rounded-2xl sm:rounded-3xl">
+        <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500"></div>
+        <div class="p-4 sm:p-9">
+        <a href="{{ route('public.home') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100">← Quay lại danh sách</a>
+        <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-indigo-600 sm:text-sm">Phiếu đăng ký</p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ $campaign->title }}</h1>
         @if($campaign->description)<p class="mt-3 text-slate-600">{{ $campaign->description }}</p>@endif
         @php
             $remainingSlots = $campaign->max_slots !== null ? max(0, $campaign->max_slots - $campaign->activeRegistrationsCount()) : null;
@@ -232,8 +234,9 @@
                 </script>
                 @endPushOnce
             @endif
-            <button class="w-full rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white">Gửi đăng ký</button>
+            <button class="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4 font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-200 hover:from-indigo-700 hover:to-violet-700">Gửi đăng ký</button>
         </form>
+        </div>
     </div>
 </section>
 @endsection

@@ -24,7 +24,9 @@
 @if($errors->any())<div class="mb-5 rounded-xl bg-red-50 p-4 text-red-700">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
 @forelse($campaigns as $campaign)
-<article class="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+<article class="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="h-1.5 w-full {{ $campaign->status === 'open' ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : ($campaign->status === 'draft' ? 'bg-amber-400' : 'bg-slate-300') }}"></div>
+    <div class="flex flex-1 flex-col justify-between p-5">
     <div>
         @php
             $statusMeta = [
@@ -47,7 +49,7 @@
 
     <div class="mt-5 space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
-            <a href="{{ route('admin.campaigns.registrations', $campaign) }}" class="rounded-xl bg-indigo-600 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-700">Quản lý danh sách</a>
+            <a href="{{ route('admin.campaigns.registrations', $campaign) }}" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:from-indigo-700 hover:to-violet-700">Quản lý danh sách</a>
             <button type="button"
                 data-title="{{ $campaign->title }}"
                 data-url="{{ route('public.register', $campaign->slug) }}"
@@ -158,6 +160,7 @@
             <button class="w-full rounded border border-red-200 px-3 py-2 text-sm text-red-600">Chuyển vào thùng rác</button>
         </form>
         </details>
+    </div>
     </div>
 </article>
 @empty
